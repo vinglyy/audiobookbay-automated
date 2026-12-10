@@ -30,10 +30,8 @@ like https://domain.tld/path/to/repo_ynh"*, that is exactly this naming rule —
 it is not a problem with the package.
 
 The install form asks for the domain/path, who may access the app, and the
-download-client settings. The fields belonging to the selected client are
-required, and the package validates the answers again before touching the
-system, so a missing value fails with a clear message instead of a broken
-install.
+download-client settings. The client is required: the package validates the
+answers and stops with a clear message if something is missing.
 
 - **qBittorrent / Transmission:** host, WebUI/RPC port, username, password.
 - **Deluge:** full Deluge Web UI URL (`http://host:8112`) and password.
