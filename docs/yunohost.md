@@ -91,8 +91,14 @@ app spawns and manages its own Tor process instead.
 ## Upgrades, backups, removal
 
 ```bash
-yunohost app upgrade audiobookbay-automated                         # git installs
-yunohost app upgrade audiobookbay-automated --file /tmp/abb_ynh     # local-folder installs
+# Git installs: the app is not in the YunoHost catalog, so the repo URL must be
+# passed explicitly (a bare `yunohost app upgrade` stops with "url required").
+yunohost app upgrade audiobookbay-automated \
+    --url https://github.com/vinglyy/audiobookbay-automated_ynh
+
+# Local-folder installs
+yunohost app upgrade audiobookbay-automated --file /tmp/abb_ynh
+
 yunohost backup create --apps audiobookbay-automated
 yunohost app remove audiobookbay-automated          # keep data
 yunohost app remove audiobookbay-automated --purge  # delete data too
