@@ -18,8 +18,9 @@ ynh_systemctl --service="$app" --action="stop"
 # ENSURE THE ENVIRONMENT FILE EXISTS
 #=================================================
 
-# The env file holds settings (including passwords) that are deliberately not
-# stored as app settings, so it must not be regenerated here.
+# The env file is the authoritative runtime configuration (download-client
+# credentials, Tor, log). Do not regenerate it here: edits made directly to
+# the file must survive upgrades.
 if [[ ! -f "$data_dir/env" ]]; then
     ynh_die "Missing $data_dir/env. Re-create it (see docs/yunohost.md) before upgrading $app."
 fi

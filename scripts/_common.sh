@@ -40,6 +40,21 @@ abb_env_escape() {
     printf '%s' "$value"
 }
 
+# Answers to questions hidden by a `visible` expression arrive from YunoHost as
+# the literal string "None" (they are stored as null app settings and exported
+# with str()). Treat them as "left blank" so they never end up in the env file.
+abb_normalize_answers() {
+    local name
+    for name in download_client dl_host dl_scheme dl_port dl_username dl_password \
+                dl_url dl_category save_path_base putio_client_id putio_client_secret \
+                putio_access_token putio_save_parent_id putio_redirect_uri \
+                use_tor log_admin_users; do
+        if [[ "${!name:-}" == "None" ]]; then
+            printf -v "$name" '%s' ""
+        fi
+    done
+}
+
 # Write the systemd EnvironmentFile. It lives in the data dir so it survives
 # upgrades and restores. Deployment plumbing (download client, Tor, log) lives
 # here; feature keys (Gemini/Audiobookshelf/Hardcover) are editable from the
@@ -48,6 +63,7 @@ abb_write_env() {
     local env_file="$data_dir/env"
     local tmp
     local cookie_secure="false"
+    abb_normalize_answers
     # Only mark the session cookie Secure when this domain actually has a
     # certificate; otherwise the app would be unusable over plain HTTP.
     [[ -f "/etc/yunohost/certs/$domain/crt.pem" ]] && cookie_secure="true"
@@ -84,6 +100,7 @@ EOF
 # are incomplete. The app would also show a banner, but a broken install is
 # easier to fix here.
 abb_validate_client() {
+    abb_normalize_answers
     case "${download_client:-}" in
         qbittorrent|transmission)
             [[ -n "${dl_host:-}" && -n "${dl_port:-}" && -n "${dl_username:-}" && -n "${dl_password:-}" ]] \
