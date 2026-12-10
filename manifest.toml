@@ -53,7 +53,6 @@ ram.runtime = "200M"
     [install.dl_host]
     ask.en = "Download client host (qBittorrent/Transmission)"
     type = "string"
-    optional = true
     example = "192.168.1.10"
     visible = "download_client == 'qbittorrent' || download_client == 'transmission'"
 
@@ -71,7 +70,6 @@ ram.runtime = "200M"
     # a number field has such a bound; with the bound serialized as null it
     # renders as "" and rejects every value ("must be ... lesser than .").
     type = "string"
-    optional = true
     example = "8080"
     pattern.regexp = "^[0-9]{1,5}$"
     pattern.error = "Enter the port as a number, e.g. 8080."
@@ -80,20 +78,27 @@ ram.runtime = "200M"
     [install.dl_username]
     ask.en = "Download client username (qBittorrent/Transmission)"
     type = "string"
-    optional = true
     visible = "download_client == 'qbittorrent' || download_client == 'transmission'"
 
+    # Secrets are declared as plain strings, not `type = "password"`, on
+    # purpose. YunoHost injects password answers into the script environment
+    # un-normalized, and a password question hidden by `visible` (or left
+    # blank) has no value, so the install dies with "expected str, bytes or
+    # os.PathLike object, not NoneType" before the script starts. Strings are
+    # exported as settings ("None" when hidden, which abb_normalize_answers()
+    # blanks out). YunoHost still redacts them in operation logs because their
+    # names contain password/secret/token and the values are long enough
+    # (see _make_environment_for_app_script); the manifest schema has no
+    # per-question `redact` key for string fields.
     [install.dl_password]
-    ask.en = "Download client password"
-    type = "password"
-    optional = true
+    ask.en = "Download client password (qBittorrent/Transmission/Deluge)"
+    type = "string"
     visible = "download_client != 'putio'"
 
     [install.dl_url]
     ask.en = "Deluge Web UI URL"
     help.en = "Full URL including the scheme, for example http://192.168.1.10:8112"
     type = "string"
-    optional = true
     example = "http://192.168.1.10:8112"
     visible = "download_client == 'delugeweb'"
 
@@ -120,14 +125,14 @@ ram.runtime = "200M"
 
     [install.putio_client_secret]
     ask.en = "Put.io OAuth client secret (only for Put.io)"
-    type = "password"
+    type = "string"
     optional = true
     visible = "download_client == 'putio'"
 
     [install.putio_access_token]
     ask.en = "Put.io static access token (only for Put.io)"
     help.en = "Alternatively, configure an OAuth client ID and secret and log in from the app."
-    type = "password"
+    type = "string"
     optional = true
     visible = "download_client == 'putio'"
 
